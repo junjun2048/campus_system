@@ -1,0 +1,17 @@
+services:
+  campus-wall:
+    build: .
+    container_name: campus-wall
+    ports:
+      - "8000:8000"
+    environment:
+      # 生产环境务必替换为自己的随机密钥（≥32 字节）
+      CW_DEBUG: "false"
+      CW_APP_ENV: "dev"
+      CW_PASSWORD_PEPPER: "please-change-this-pepper"
+      CW_MASTER_KEY: "please-change-this-master-key-32bytes"
+      CW_DB_URL: "sqlite:////app/data/campus_wall.db"
+    volumes:
+      - ./data/db:/app/data                 # 数据库持久化
+      - ./data/uploads:/app/backend/static/uploads   # 上传图片持久化
+    restart: unless-stopped

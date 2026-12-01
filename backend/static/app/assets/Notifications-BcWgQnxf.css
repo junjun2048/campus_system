@@ -1,0 +1,7 @@
+
+.item[data-v-680e0f92] { cursor: pointer;
+}
+.item.unread[data-v-680e0f92] { border-left: 3px solid #2b6cff;
+}
+.badge[data-v-680e0f92] { color: #f56c6c; font-size: 12px;
+}

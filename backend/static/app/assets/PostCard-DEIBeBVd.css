@@ -1,0 +1,12 @@
+
+.post-card[data-v-ade5cb2c] { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+}
+.post-card[data-v-ade5cb2c]:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(20, 40, 80, 0.1);
+}
+.title[data-v-ade5cb2c] { margin: 10px 0 6px; font-size: 17px;
+}
+.excerpt[data-v-ade5cb2c] { color: #58617a; margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.footer[data-v-ade5cb2c] { margin-top: 10px;
+}

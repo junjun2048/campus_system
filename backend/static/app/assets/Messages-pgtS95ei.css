@@ -1,0 +1,11 @@
+
+.conv[data-v-ebfd216b] { padding: 10px; border-radius: 8px; cursor: pointer;
+}
+.conv.active[data-v-ebfd216b] { background: #eef3ff;
+}
+.thread[data-v-ebfd216b] { margin-top: 12px; max-height: 340px; overflow-y: auto;
+}
+.bubble[data-v-ebfd216b] { background: #f1f3f8; padding: 8px 12px; border-radius: 10px; margin: 6px 0; max-width: 70%;
+}
+.bubble.mine[data-v-ebfd216b] { background: #d7e7ff; margin-left: auto;
+}
