@@ -15,7 +15,7 @@ class User(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     nickname: Mapped[str] = mapped_column(String(32), default="")
-    password_hash: Mapped[str] = mapped_column(String(255))            # 含 $pwd<scheme>$ 前缀
+    password_hash: Mapped[str] = mapped_column(String(255))            # bcrypt 摘要（HMAC-pepper 预处理）
     email: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True, index=True)
     phone: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True, index=True)
     role: Mapped[str] = mapped_column(String(16), default="student", index=True)

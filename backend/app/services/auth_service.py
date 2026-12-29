@@ -1,4 +1,4 @@
-"""注册、登录（含无感升级）、双令牌签发/轮换/吊销。"""
+"""注册、登录、双令牌签发/轮换/吊销。"""
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -74,19 +74,14 @@ def authenticate(db: Session, email: str, password: str) -> User:
     if user is None:
         raise BizError(ERR_UNAUTHORIZED, "账号或密码错误", http_status=401)
 
-    ok, needs_upgrade = verify_password(password, user.password_hash)
-    if not ok:
+    if not verify_password(password, user.password_hash):
         raise BizError(ERR_UNAUTHORIZED, "账号或密码错误", http_status=401)
-
-    if needs_upgrade:                       # 历史方案哈希，登录成功后无感升级
-        user.password_hash = hash_password(password)
 
     if user.is_banned:
         raise BizError(ERR_BANNED, f"账号已被封禁：{user.banned_reason or '违规'}", http_status=403)
 
     user.last_login_at = utcnow_naive()
-    record(db, user.id, "user.login", f"user:{user.id}",
-           "密码方案已升级" if needs_upgrade else "登录成功")
+    record(db, user.id, "user.login", f"user:{user.id}", "登录成功")
     db.commit()
     db.refresh(user)
     return user

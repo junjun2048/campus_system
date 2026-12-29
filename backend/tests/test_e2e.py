@@ -5,6 +5,9 @@ import pytest
 from conftest import UA, auth, login
 
 
+pytestmark = pytest.mark.integration
+
+
 def _register(client, username, password="Campus@123", email=None, nickname=None):
     payload = {
         "username": username,
@@ -35,6 +38,14 @@ def test_security_headers(client):
     assert "unsafe-eval" not in csp
     assert "object-src 'none'" in csp
     assert r.headers.get("Cache-Control") == "no-store"
+
+    docs = client.get("/docs")
+    assert docs.status_code == 200
+    docs_csp = docs.headers.get("Content-Security-Policy", "")
+    assert "https://cdn.jsdelivr.net" in docs_csp
+    assert "'unsafe-inline'" in docs_csp
+    assert "script-src 'self'" in csp
+    assert "https://cdn.jsdelivr.net" not in csp
 
 
 def test_unified_error_envelope_404(client):
@@ -160,8 +171,8 @@ def test_password_strength_rejected(client):
     assert r.json()["code"] == 4001
 
 
-def test_password_stored_with_scheme_and_pepper(client):
-    """库中密码为 $pwd2$ + bcrypt 哈希，且应用了 pepper（同密码不同盐/前缀不可复现）。"""
+def test_password_stored_as_bcrypt_with_pepper(client):
+    """库中密码为 bcrypt 摘要且应用了 pepper（同密码不同盐不可复现），不再保留版本前缀。"""
     from app.core.database import SessionLocal
     from app.core.security import hash_password
     from app.models.user import User
@@ -169,7 +180,8 @@ def test_password_stored_with_scheme_and_pepper(client):
     db = SessionLocal()
     try:
         user = db.query(User).filter(User.username == "stu_new").first()
-        assert user.password_hash.startswith("$pwd2$")
+        assert user.password_hash.startswith("$2b$")
+        assert not user.password_hash.startswith("$pwd")
         assert user.password_hash != "Abcd@1234"
         # 相同密码两次哈希结果不同（bcrypt 随机盐）
         assert hash_password("Abcd@1234") != hash_password("Abcd@1234")
@@ -181,36 +193,6 @@ def test_wrong_password_rejected(client):
     r = client.post("/api/auth/login", json={"email": "alice@campus-wall.local", "password": "wrong-pass"})
     assert r.status_code == 401
     assert r.json()["code"] == 4010
-
-
-def test_legacy_hash_silent_upgrade(client):
-    """历史方案 1（无 pepper 的 bcrypt）在登录成功后无感升级为方案 2。"""
-    import bcrypt
-    from app.core.database import SessionLocal
-    from app.core.security import verify_password
-    from app.models.user import User
-
-    db = SessionLocal()
-    try:
-        legacy = User(username="legacy_user", nickname="历史用户",
-                      email="legacy_user@example.test",
-                      password_hash="$pwd1$" + bcrypt.hashpw(b"Legacy@123", bcrypt.gensalt()).decode())
-        db.add(legacy)
-        db.commit()
-    finally:
-        db.close()
-
-    tokens = login(client, "legacy_user", "Legacy@123")
-    assert tokens["access_token"]
-
-    db = SessionLocal()
-    try:
-        user = db.query(User).filter(User.username == "legacy_user").first()
-        assert user.password_hash.startswith("$pwd2$")
-        ok, needs = verify_password("Legacy@123", user.password_hash)
-        assert ok and not needs
-    finally:
-        db.close()
 
 
 def test_refresh_rotation_and_replay_detection(client):
@@ -642,15 +624,6 @@ def test_contact_risk_flagged_on_post(client):
     data = r.json()["data"]
     assert data["risk_level"] in ("medium", "high")
     assert "联系方式" in data["risk_categories"]
-
-
-def test_illegal_content_risk_is_high():
-    from app.core.validators import scan_content_risk
-
-    result = scan_content_risk("提供色情视频、赌博渠道，并以暴力方式威胁他人")
-    assert result["level"] == "high"
-    assert set(result["categories"]) == {"色情低俗", "暴力血腥", "违法违禁"}
-    assert {"色情", "暴力", "赌博"}.issubset(set(result["terms"]))
 
 
 # ---------------------------------------------------------------- 管理端

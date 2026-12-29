@@ -23,7 +23,6 @@ class Settings(BaseSettings):
 
     # ---- 密码技术 ----
     PASSWORD_PEPPER: str = "dev-pepper-change-me"
-    CURRENT_PWD_SCHEME: int = 2          # 密码哈希方案版本号（配合无感升级）
     BCRYPT_ROUNDS: int = 12
     MASTER_KEY: str = "dev-master-key-change-me-please-32bytes"
 

@@ -12,7 +12,7 @@
 | 数据库 | SQLite（WAL 模式 + 外键开启） |
 | 前端 | Vue3 `<script setup>` / Element Plus / Pinia / Vue Router / Axios / ECharts |
 | 鉴权 | JWT（PyJWT）双令牌 + 刷新轮换 + 吊销表 + User-Agent 指纹 |
-| 密码技术 | bcrypt+pepper+方案版本号、AES-256-GCM、HMAC-SHA256、SHA-256 哈希链、HKDF、CSPRNG、恒定时比较 |
+| 密码技术 | HMAC-SHA256(pepper)+bcrypt、AES-256-GCM、HMAC-SHA256、SHA-256 哈希链、HKDF、CSPRNG、恒定时比较 |
 | 中间件 | 无 |
 | 图片存储 | 本地 `backend/static/uploads/` |
 
@@ -41,7 +41,7 @@ campus-wall/
 │   │   ├── routers/          路由实现（105 个 API 操作）
 │   │   └── seed/             演示数据
 │   ├── tools/                SQL 导出与校验、前端校验、截图脚本
-│   ├── tests/                端到端与模块独立运行测试（89 项）
+│   ├── tests/                单元测试 12 项 + 集成测试 88 项；全量回归 100 项
 │   ├── static/uploads/       图片上传目录
 │   └── static/app/           前端 dist 打包产物（由后端挂载到 /app）
 └── frontend/                 Vue3 + Element Plus + ECharts 源码

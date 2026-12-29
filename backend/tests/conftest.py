@@ -1,12 +1,13 @@
 """测试夹具：使用独立数据库并写入种子数据。"""
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
-TEST_DB = BACKEND / "test_campus_wall.db"
+TEST_DB = Path(tempfile.gettempdir()) / f"campus_wall_test_{os.getpid()}.db"
 for suffix in ("", "-wal", "-shm"):
     p = Path(str(TEST_DB) + suffix)
     if p.exists():
@@ -77,3 +78,15 @@ def login(client, identifier: str, password: str) -> dict:
                        headers={"User-Agent": UA})
     assert resp.status_code == 200, resp.text
     return resp.json()["data"]
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Release and remove the per-process test database after pytest exits."""
+    try:
+        from app.core.database import engine
+
+        engine.dispose()
+    except Exception:
+        pass
+    for suffix in ("", "-wal", "-shm"):
+        Path(str(TEST_DB) + suffix).unlink(missing_ok=True)

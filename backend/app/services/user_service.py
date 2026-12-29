@@ -135,8 +135,7 @@ def deactivate_account(db: Session, user: User, password: str) -> None:
     from ..core.errors import ERR_UNAUTHORIZED
     from ..core.security import hash_password, verify_password
 
-    ok, _ = verify_password(password, user.password_hash)
-    if not ok:
+    if not verify_password(password, user.password_hash):
         raise BizError(ERR_UNAUTHORIZED, "密码不正确，无法注销", http_status=401)
 
     user.email = None

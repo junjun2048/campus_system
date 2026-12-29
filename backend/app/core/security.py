@@ -32,7 +32,7 @@ def to_naive(dt: datetime | None) -> datetime | None:
 
 
 # --------------------------------------------------------------------------
-# 一、密码：bcrypt + 服务端 pepper + 方案版本号，登录时无感升级
+# 一、密码：HMAC-SHA256(服务端 pepper) + bcrypt，库中仅存 bcrypt 摘要
 # --------------------------------------------------------------------------
 
 def _pepper(password: str) -> bytes:
@@ -42,26 +42,17 @@ def _pepper(password: str) -> bytes:
 
 def hash_password(password: str) -> str:
     digest = bcrypt.hashpw(_pepper(password), bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS))
-    return f"$pwd{settings.CURRENT_PWD_SCHEME}${digest.decode()}"
+    return digest.decode("utf-8")
 
 
-def verify_password(password: str, stored: str) -> tuple[bool, bool]:
-    """返回 (是否通过, 是否需要无感升级)。"""
-    if not stored or not stored.startswith("$pwd"):
-        return False, False
+def verify_password(password: str, stored: str) -> bool:
+    """校验密码；空值或摘要损坏均按验证失败处理，不向登录流程抛异常。"""
+    if not stored:
+        return False
     try:
-        scheme = int(stored.split("$")[1].replace("pwd", ""))
-        raw = stored.split("$", 2)[2]
-    except (IndexError, ValueError):
-        return False, False
-
-    if scheme >= 2:
-        ok = bcrypt.checkpw(_pepper(password), raw.encode())
-        return ok, False
-
-    # 方案 1（历史）：无 pepper 的 bcrypt；校验通过后升级到当前方案
-    ok = bcrypt.checkpw(password.encode("utf-8"), raw.encode())
-    return ok, ok
+        return bcrypt.checkpw(_pepper(password), stored.encode("utf-8"))
+    except (TypeError, ValueError):
+        return False
 
 
 def validate_password_strength(pwd: str) -> None:

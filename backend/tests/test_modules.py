@@ -8,6 +8,9 @@ from app.factory import create_application
 from app.modules import available_modules
 
 
+pytestmark = pytest.mark.integration
+
+
 @pytest.mark.parametrize("module_key", available_modules())
 def test_every_module_can_build_standalone_app(module_key):
     app = create_application(module_key)
